@@ -37,6 +37,10 @@ jobs:
 
             - name: build kernel
               working-directory: kernel
+              env:
+                ANDROID_MAJOR_VERSION: "t"
+                ARCH: "arm64"
+                PLATFORM_VERSION: 13
               run: |
                 make CC="clang" exynos850-a12snsxx_defconfig
                 ccache -z
