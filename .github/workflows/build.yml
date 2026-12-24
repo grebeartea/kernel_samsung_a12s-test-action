@@ -9,8 +9,6 @@ on:
 jobs:
     build:
         runs-on: ubuntu-latest
-        env:
-            CCACHE_COMPILERCHECK: content
 
         steps:
             - name: checkout kernel source
@@ -44,6 +42,8 @@ jobs:
                 ANDROID_MAJOR_VERSION: "t"
                 ARCH: "arm64"
                 PLATFORM_VERSION: 13
+
+                CCACHE_COMPILERCHECK: content
               run: |
                 make CC="clang" exynos850-a12snsxx_defconfig
                 time make -j$(nproc) CC="ccache clang" CROSS_COMPILE=$CROSS_COMPILE
