@@ -38,7 +38,7 @@ jobs:
             - name: build kernel
               working-directory: kernel
               run: |
-                make exynos850-a12snsxx_defconfig
+                make CC="clang" exynos850-a12snsxx_defconfig
                 ccache -z
                 time make -j$(nproc) CC="ccache clang" CROSS_COMPILE=$CROSS_COMPILE
                 ccache -s
