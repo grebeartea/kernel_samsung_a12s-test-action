@@ -1,0 +1,49 @@
+on:
+    workflow_dispatch:
+        inputs:
+            ref:
+                description: 'git reference'
+                required: true
+                default: 'main'
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: checkout kernel source
+              uses: actions/checkout@v7
+              with:
+                fetch-depth: 1
+                ref: ${{ github.event.inputs.ref }}
+                show-progress: false
+                path: kernel
+
+            - name: setup toolchain
+              run: |
+                mkdir toolchain && cd toolchain && mkdir clang-r353983c gcc-4.9
+                wget https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android10-release/clang-r353983c.tar.gz
+                tar xf clang-r353983c.tar.gz -C clang-r353983c/
+                echo "$GITHUB_WORKSPACE/toolchain/clang-r353983c/bin" >> $GITHUB_PATH
+                wget -O gcc-4.9.tar.gz https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/+archive/refs/heads/android10-release.tar.gz
+                tar xf gcc-4.9.tar.gz -C gcc-4.9/
+                echo "CROSS_COMPILE=$GITHUB_WORKSPACE/toolchain/gcc-4.9/bin/aarch64-linux-android-" >> $GITHUB_ENV
+
+            - name: setup ccache
+              uses: hendrikmuhs/ccache-action@v1.2
+              with:
+                key: samsung-kernel-a12s
+
+            - name: build kernel
+              working-directory: kernel
+              run: |
+                make exynos850-a12snsxx_defconfig
+                ccache -z
+                time make -j$(nproc) CC="ccache clang" CROSS_COMPILE=$CROSS_COMPILE
+                ccache -s
+            
+            - name: upload image
+              uses: actions/upload-artifact@v7
+              with:
+                name: Image.gz
+                path: kernel/arch/arm64/boot/Image.gz
