@@ -17,6 +17,7 @@ jobs:
                 repository: grebeartea/kernel_samsung_a12s
                 fetch-depth: 1
                 ref: ${{ github.event.inputs.ref }}
+                submodules: recursive
                 show-progress: false
                 path: kernel
 
