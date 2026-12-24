@@ -9,6 +9,8 @@ on:
 jobs:
     build:
         runs-on: ubuntu-latest
+        env:
+            CCACHE_COMPILERCHECK: content
 
         steps:
             - name: checkout kernel source
